@@ -1,0 +1,4 @@
+let fs=require('fs'),icons={}
+for(let name of "panels-top-left trophy audio-lines megaphone radio settings keyboard chevron-down chevron-left chevron-right play pause volume-2 volume-x mic music gamepad-2 sliders-horizontal grid-2x2 maximize-2 arrow-right-left columns-2 picture-in-picture-2 monitor crosshair zap skull crown drum flame plus x upload download circle-help activity users rotate-ccw video screen-share clock circle-stop headphones waves layers".split(" ")){
+try{let code=fs.readFileSync('node_modules/lucide-react/dist/esm/icons/'+name+'.mjs','utf8');icons[name]=eval(code.split('const __iconNode = ')[1].split(';')[0]).map(([tag,attrs])=>'<'+tag+' '+Object.entries(attrs).filter(([k])=>k!='key').map(([k,v])=>k+'="'+v+'"').join(' ')+'/>').join('')}catch{console.log(name)}}
+fs.writeFileSync('public/icons.js','const icons='+JSON.stringify(icons))

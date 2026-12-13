@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ProCast • Broadcast Studio</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <strong
+        ><svg width="32" height="32" viewBox="0 0 36 36">
+          <path
+            fill="#bcf663"
+            d="M2 31L10 5h16q10 0 7 10t-13 10h-6l2-7h5q4 0 5-3t-3-3h-8L9 31Z"
+          /></svg
+        >ProCast</strong
+      ><button id="match" onclick="openPanel('Event')"></button>
+      <div class="fill"></div>
+      <span id="status">Rehearsal</span><time id="clock">00:00:00</time
+      ><button
+        onclick="openPanel('Shortcuts')"
+        title="Shortcuts"
+        id="keys"
+      ></button
+      ><button
+        class="primary"
+        onclick="openPanel('Output')"
+        id="start"
+      ></button>
+    </header>
+    <div id="shell">
+      <nav></nav>
+      <main>
+        <div class="screens">
+          <section>
+            <div class="label">
+              <b>● &nbsp; PREVIEW</b><span id="pn"></span
+              ><button
+                onclick="zoom('preview')"
+                title="Expand preview"
+              ></button>
+            </div>
+            <canvas id="preview" width="960" height="540"></canvas>
+          </section>
+          <section>
+            <div class="label">
+              <b>● &nbsp; PROGRAM</b><span id="gn"></span
+              ><button
+                onclick="zoom('program')"
+                title="Expand program"
+              ></button>
+            </div>
+            <canvas id="program" width="1920" height="1080"></canvas>
+          </section>
+        </div>
+        <div id="bar"></div>
+        <article>
+          <div class="row">
+            <h2 id="sources"></h2>
+            <span id="count"></span>
+            <div class="fill"></div>
+            <div id="pages"></div>
+          </div>
+          <div id="grid"></div>
+          <div class="row small">
+            <span>Click to preview &nbsp; · &nbsp; Double-click to take</span>
+            <div class="fill"></div>
+            <button onclick="act('slate', !s.slate)" id="safe"></button>
+          </div>
+        </article>
+      </main>
+      <aside>
+        <article id="mix"></article>
+        <article id="sounds"></article>
+      </aside>
+    </div>
+    <dialog>
+      <div class="row">
+        <h2 id="topic"></h2>
+        <div class="fill"></div>
+        <button id="close" onclick="modal.close()"></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <div id="toast"></div>
+    <script src="icons.js"></script>
+    <script src="model.js"></script>
+    <script src="studio.js"></script>
+  </body>
+</html>

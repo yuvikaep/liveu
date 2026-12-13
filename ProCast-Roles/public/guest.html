@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ProCast · Guest studio</title>
+    <link rel="stylesheet" href="/guest.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong><i></i>ProCast</strong><span>GUEST STUDIO</span>
+      </header>
+      <div class="layout">
+        <section>
+          <h1>Join the broadcast</h1>
+          <p id="hint">
+            Choose what the director will see. Your microphone stays off.
+          </p>
+          <fieldset id="setup">
+            <label for="name">Display name</label
+            ><input
+              id="name"
+              placeholder="Observer 01"
+              autocomplete="off"
+              maxlength="20"
+            />
+            <label
+              >Join using<select id="path">
+                <option value="web">Browser · camera or tab</option>
+                <option value="mirror">iPhone · mirrored window on this Mac</option>
+                <option value="ios">iPhone / iPad · ProCast iOS app</option>
+                <option value="android">Android game · Observer app</option>
+                <option value="card">Capture card · no Observer app</option>
+              </select></label
+            >
+            <p class="tip" id="mirrorTip" hidden>Connect iPhone by USB. In QuickTime Player choose File → New Movie Recording, then the iPhone screen beside Record. Keep this window open. Turn on Do Not Disturb. Choose only this window in Chrome. Check the audio meter before joining.</p>
+            <p class="tip" id="appleTip" hidden>Requires the separately signed iOS test app. Screen Broadcast shares the entire phone display. Hide notifications. Microphone stays off.</p>
+            <div id="nativeOptions" hidden>
+              <label
+                >Game<select id="game">
+                  <option value="bgmi">BGMI</option>
+                  <option value="pubg">PUBG Mobile Global</option>
+                </select></label
+              >
+              <p class="tip">
+                Android 14+ · Install Observer V5.6 once. Return to this link
+                and open the app. Choose one game in the Android sharing prompt.
+              </p>
+              <div class="pair">
+                <button id="install">Download APK</button
+                ><button id="copyInvite">Copy link</button>
+              </div>
+            </div>
+            <div id="cardOptions" hidden>
+              <p class="tip">
+                Connect the phone’s video output through a USB capture card.
+                Enable Do Not Disturb and keep private content off the mirrored
+                display.
+              </p>
+              <button id="scan">List video inputs</button>
+              <label
+                >Gameplay video<select id="cardVideo">
+                  <option value="">Choose the capture card</option>
+                </select></label
+              >
+              <label id="faceLabel"
+                >Face camera<select id="faceDevice">
+                  <option value="">Choose a separate camera</option>
+                </select></label
+              >
+              <div id="cardAudioBox">
+                <p>
+                  Browsers use microphone permission to list audio inputs.
+                  Device discovery opens an input briefly, then closes it
+                  locally. Only select the card's audio output.
+                </p>
+                <button id="scanSound">List audio inputs</button>
+                <label
+                  >Game audio device<select id="cardAudio">
+                    <option value="">No audio selected</option>
+                  </select></label
+                >
+                <label class="check"
+                  ><input type="checkbox" id="cardConsent" /> I checked that
+                  this is game audio from the card, not a microphone.</label
+                >
+              </div>
+            </div>
+            <label>Video source</label>
+            <div class="tabs">
+              <button data-mode="camera" aria-pressed="true">Camera</button
+              ><button data-mode="screen">Screen</button
+              ><button data-mode="both">Camera + Screen</button>
+            </div>
+            <div class="pair">
+              <label id="cameraLabel"
+                >Camera<select id="camera">
+                  <option value="user">Front / default</option>
+                  <option value="environment">Rear</option>
+                </select></label
+              >
+              <label id="cornerLabel" hidden
+                >Inset position<select id="corner">
+                  <option value="br">Bottom right</option>
+                  <option value="bl">Bottom left</option>
+                  <option value="tr">Top right</option>
+                  <option value="tl">Top left</option>
+                </select></label
+              >
+            </div>
+            <label class="check" id="soundLabel" hidden
+              ><input type="checkbox" id="sound" checked /> Include game audio
+              when available</label
+            >
+            <button class="go" id="preview">Preview privately</button>
+          </fieldset>
+          <button class="go" id="join" hidden>Request to join</button>
+          <button id="stop" hidden>Stop sharing</button>
+        </section>
+        <section class="monitor">
+          <div class="viewport">
+            <canvas width="960" height="540"></canvas
+            ><span id="empty">Your preview will appear here</span>
+          </div>
+          <div id="audioPanel" hidden>
+            <label for="level"
+              >Game audio · <span id="signal">Waiting</span></label
+            >
+            <meter min="0" max="100" value="0" id="level"></meter>
+          </div>
+          <div role="status" id="status">Ready to preview</div>
+          <p>
+            Only share content you have permission to broadcast. After you
+            request to join, the director can approve your feed and put it on
+            air. Keep this page open.
+          </p>
+        </section>
+      </div>
+    </main>
+    <script src="/publisher.js"></script>
+    <script src="/guest.js"></script>
+  </body>
+</html>

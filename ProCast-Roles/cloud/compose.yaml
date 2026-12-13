@@ -1,0 +1,27 @@
+services:
+  relay:
+    build:
+      context: ..
+      dockerfile: cloud/Dockerfile
+    environment:
+      PROCAST_RELAY_SECRET: ${PROCAST_RELAY_SECRET:?Set the shared relay secret}
+      PROCAST_PUBLIC_ORIGIN: https://${JOIN_HOST:?Set the public guest hostname}
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 768m
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      NODE_HOST: ${NODE_HOST:?Set this node hostname}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile.relay:/etc/caddy/Caddyfile:ro
+      - tls:/data
+      - config:/config
+volumes:
+  tls:
+  config:

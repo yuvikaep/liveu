@@ -1,0 +1,16 @@
+services:
+  edge:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      JOIN_HOST: ${JOIN_HOST:?Set guest hostname}
+      PRIMARY_HOST: ${PRIMARY_HOST:?Set primary hostname}
+      BACKUP_HOST: ${BACKUP_HOST:?Set backup hostname}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile.edge:/etc/caddy/Caddyfile:ro
+      - tls:/data
+      - config:/config
+volumes:
+  tls:
+  config:

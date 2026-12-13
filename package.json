@@ -1,0 +1,15 @@
+{
+  "name": "procast",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js",
+    "smoke": "node smoke.js",
+    "bundle": "node bundle.js"
+  },
+  "dependencies": {
+    "playwright-core": "1.66.0",
+    "ws": "8.23.1"
+  }
+}

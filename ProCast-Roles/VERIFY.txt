@@ -1,0 +1,49 @@
+
+> verify
+> npm test && node local-test.js --verify && node output-test.js && node recovery-test.js && node continuity-test.js && node continuity-test.js --dual && node continuity-test.js --backup && node continuity-test.js --field && node standby-test.js && node continuity-media-test.js && node field-report-test.js && node endurance-test.js && node android/offline/verify.mjs ProCast-Observer-V5.6.apk
+
+
+> test
+> node test.js && node asset-test.js && node v3-test.js && node wireless-test.js && node remote-test.js && node web-test.js && node publisher-test.js && node playout-test.js && node cloud-test.js
+
+Scoring, correction, archive, permissions, placement timing and switching passed
+50 mock sockets, access control, routing, quality signalling and reconnect passed
+Restart, upload permissions, content type, byte ranges and persisted sponsor file passed
+Paired scoring, undo, logo validation, exposure gaps, late draws and report escaping passed
+Live mode isolation, approval, source ownership, stale take, pin, reconnect, rotation and output guards passed
+TLS identity, LAN role isolation, two simulated V5 observers, health, hidden-app cover and review gates passed
+Remote TLS and WebSocket pairing, mobile telemetry, role isolation, retry and invite rotation passed
+Timed gameplay, inset and audio order, immediate purge on hidden content passed
+Android web handoff, APK download permissions, mobile facecam and PCM routing passed
+Guest page isolation, link expiry, camera frames, dual-source review and camera loss passed
+USB capture, facecam + audio, wrong device rejection and private preview isolation passed
+Private preview, tab and camera composition, media approval, cancellation and hardware cleanup passed
+10 min simulated · 36,000 video + 30,000 audio packets · jitter up to 150 ms · video gaps >50 ms 1036 → 0 · max video gap 166 → 20 ms · max PCM gap 25 ms
+Outage recovery, keyframe gating, stale frame purge, clock wrap and queue bounds passed
+50 WS clients, 1500 H.264 packets, 24.7 MB offered in 2943 ms, 300 routed to monitor
+Primary loss, cover, same invite on standby, 50 fresh admissions, MP4 confirmation and hide passed
+Preparing two moving H.264 test sources…
+Both test feeds decoded with 100 frames each.
+Local recording finished
+Synthetic WebM passed through server delay, FFmpeg and FLV probe at 1080p60 / AAC 48 kHz
+Backup endpoint selected after simulated uplink loss, decodable H.264/AAC restart, clean end and retry cap passed
+Virtual clock delay checks at 0, 1, 30 and 180 seconds, backpressure, tail and capacity passed
+Dual output · backup FLV byte-identical to uninterrupted sender through primary loss and reconnect
+Delayed output finished · Confirm ending in YouTube Studio
+Single 1080p60 · Director loss and handoff, compositor readiness, sealed last chunk, delay drain and local backup passed with file-only sink
+Delayed output finished · Confirm ending in YouTube Studio
+Dual 720p30 · Director loss and handoff, compositor readiness, sealed last chunk, delay drain and local backup passed with file-only sink
+Delayed output finished · Confirm ending in YouTube Studio
+Fixed backup 1080p60 · Director loss and handoff, compositor readiness, sealed last chunk, delay drain and local backup passed with file-only sink
+Field test ended · See field-1797161392663.csv · 0/1 samples with 50 fresh feeds
+Short field fixture passed. Timed mode, broadcast lockout, aggregate CSV, clean finish, no retained video.
+Local primary encoder killed. Standby continued across loop, 420 frames at 1080p60 + AAC. No network or YouTube switch tested.
+6 s moving H.264 + PCM, three injected 850 ms delays on local clock. 360 frames decoded, 300 audio packets, no missing payloads. Peak queue 578582 bytes. Max input gap 867 ms. Maximum video/audio delivery gaps 26.5/23.2 ms. Automatic holds 0.
+Loss at 400 ms switches to animated cover, two fresh frames recover, emergency cover, review and MP4 retain priority. Render commands tested without Chrome.
+Aggregate field report detects stale face, stale main video, packet counter changes and early stop in 50 mocked inputs.
+{"mode":"virtual clock, synthetic packet headers","hours":6,"channels":50,"inputs":18143976,"programPackets":1295638,"switches":360,"injected850msDelays":18000,"peakQueue":60,"maxGapAllRatesMs":70,"delayedMarkers":86400,"elapsedSeconds":2.53147125}
+Certificate SHA256 EA:5E:FF:5A:60:F2:57:A9:10:23:28:0F:33:78:58:E5:1B:13:D6:83:54:8F:12:3D:26:73:99:CA:88:B1:6A:BF
+RSA signature, signing certificate and APK v2 content digests verified
+
+13 December 2026 | Studio 5.7 with unchanged Observer 5.6
+The short 60 fps test used synthetic real-time H.264 and PCM media, ordered delivery and no network packet loss. Delivery gap measurements are taken at the Mac input queue. All 360 decoded frames and 300 PCM packets were verified after queue delivery. The holding screen was checked with drawing commands. The accelerated 50-input stress test used packet headers on a virtual clock, including 18,000 injected delays, and asserted zero skipped, late or lost packets and zero unexpected resyncs. Neither test measures browser playback, Android performance, YouTube processing, viewer buffering, disconnected internet or server uptime.

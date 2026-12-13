@@ -1,0 +1,320 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		00000000000000000000000F /* Broadcast/SampleHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000003 /* Broadcast/SampleHandler.swift */; };
+		000000000000000000000010 /* Shared/Connection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000001 /* Shared/Connection.swift */; };
+		000000000000000000000013 /* ProCastBroadcast.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 000000000000000000000005 /* ProCastBroadcast.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		000000000000000000000018 /* App/ProCastApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000002 /* App/ProCastApp.swift */; };
+		000000000000000000000019 /* Shared/Connection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000001 /* Shared/Connection.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		AAB1DCAB30CEE8EE0085A51C /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000000000020 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 000000000000000000000012;
+			remoteInfo = ProCastBroadcast;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		000000000000000000000014 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				000000000000000000000013 /* ProCastBroadcast.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		000000000000000000000001 /* Shared/Connection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shared/Connection.swift; sourceTree = "<group>"; };
+		000000000000000000000002 /* App/ProCastApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/ProCastApp.swift; sourceTree = "<group>"; };
+		000000000000000000000003 /* Broadcast/SampleHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Broadcast/SampleHandler.swift; sourceTree = "<group>"; };
+		000000000000000000000004 /* ProCastObserver.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = ProCastObserver.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000005 /* ProCastBroadcast.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; path = ProCastBroadcast.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000007 /* App/Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = App/Info.plist; sourceTree = "<group>"; };
+		000000000000000000000008 /* Broadcast/Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Broadcast/Info.plist; sourceTree = "<group>"; };
+		000000000000000000000009 /* App/App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = App/App.entitlements; sourceTree = "<group>"; };
+		00000000000000000000000A /* Broadcast/Broadcast.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Broadcast/Broadcast.entitlements; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		000000000000000000000006 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000004 /* ProCastObserver.app */,
+				000000000000000000000005 /* ProCastBroadcast.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		00000000000000000000000B = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000002 /* App/ProCastApp.swift */,
+				000000000000000000000003 /* Broadcast/SampleHandler.swift */,
+				000000000000000000000001 /* Shared/Connection.swift */,
+				000000000000000000000007 /* App/Info.plist */,
+				000000000000000000000008 /* Broadcast/Info.plist */,
+				000000000000000000000009 /* App/App.entitlements */,
+				00000000000000000000000A /* Broadcast/Broadcast.entitlements */,
+				000000000000000000000006 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		000000000000000000000012 /* ProCastBroadcast */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 00000000000000000000000E /* Build configuration list for PBXNativeTarget "ProCastBroadcast" */;
+			buildPhases = (
+				000000000000000000000011 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ProCastBroadcast;
+			productName = ProCastBroadcast;
+			productReference = 000000000000000000000005 /* ProCastBroadcast.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		00000000000000000000001C /* ProCastObserver */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000000000017 /* Build configuration list for PBXNativeTarget "ProCastObserver" */;
+			buildPhases = (
+				00000000000000000000001A /* Sources */,
+				000000000000000000000014 /* Embed App Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				00000000000000000000001B /* PBXTargetDependency */,
+			);
+			name = ProCastObserver;
+			productName = ProCastObserver;
+			productReference = 000000000000000000000004 /* ProCastObserver.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		000000000000000000000020 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					000000000000000000000012 = {
+						DevelopmentTeam = AAAAAAAAAA;
+						SystemCapabilities = {
+							com.apple.ApplicationGroups.iOS = {
+								enabled = 1;
+							};
+						};
+					};
+					00000000000000000000001C = {
+						SystemCapabilities = {
+							com.apple.ApplicationGroups.iOS = {
+								enabled = 1;
+							};
+						};
+					};
+				};
+			};
+			buildConfigurationList = 00000000000000000000001F /* Build configuration list for PBXProject "ProCastObserver" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 00000000000000000000000B;
+			productRefGroup = 000000000000000000000006 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				00000000000000000000001C /* ProCastObserver */,
+				000000000000000000000012 /* ProCastBroadcast */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		000000000000000000000011 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				00000000000000000000000F /* Broadcast/SampleHandler.swift in Sources */,
+				000000000000000000000010 /* Shared/Connection.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		00000000000000000000001A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000018 /* App/ProCastApp.swift in Sources */,
+				000000000000000000000019 /* Shared/Connection.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		00000000000000000000001B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 000000000000000000000012 /* ProCastBroadcast */;
+			targetProxy = AAB1DCAB30CEE8EE0085A51C /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		00000000000000000000000C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Broadcast/Broadcast.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = X5VWTC3LX7;
+				INFOPLIST_FILE = Broadcast/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				PROCAST_GROUP = group.net.procast.observer;
+				PRODUCT_BUNDLE_IDENTIFIER = net.procast.observer.broadcast;
+				PRODUCT_NAME = ProCastBroadcast;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		00000000000000000000000D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Broadcast/Broadcast.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = X5VWTC3LX7;
+				INFOPLIST_FILE = Broadcast/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				PROCAST_GROUP = group.net.procast.observer;
+				PRODUCT_BUNDLE_IDENTIFIER = net.procast.observer.broadcast;
+				PRODUCT_NAME = ProCastBroadcast;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		000000000000000000000015 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = X5VWTC3LX7;
+				INFOPLIST_FILE = App/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				PROCAST_GROUP = group.net.procast.observer;
+				PRODUCT_BUNDLE_IDENTIFIER = net.procast.observer;
+				PRODUCT_NAME = ProCastObserver;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		000000000000000000000016 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = X5VWTC3LX7;
+				INFOPLIST_FILE = App/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				PROCAST_GROUP = group.net.procast.observer;
+				PRODUCT_BUNDLE_IDENTIFIER = net.procast.observer;
+				PRODUCT_NAME = ProCastObserver;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		00000000000000000000001D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		00000000000000000000001E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		00000000000000000000000E /* Build configuration list for PBXNativeTarget "ProCastBroadcast" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00000000000000000000000C /* Debug */,
+				00000000000000000000000D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		000000000000000000000017 /* Build configuration list for PBXNativeTarget "ProCastObserver" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000000000015 /* Debug */,
+				000000000000000000000016 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		00000000000000000000001F /* Build configuration list for PBXProject "ProCastObserver" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00000000000000000000001D /* Debug */,
+				00000000000000000000001E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 000000000000000000000020 /* Project object */;
+}

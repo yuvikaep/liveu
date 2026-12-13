@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ProCast • Broadcast Studio</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <strong
+        ><svg width="32" height="32" viewBox="0 0 36 36">
+          <path
+            fill="#bcf663"
+            d="M2 31L10 5h16q10 0 7 10t-13 10h-6l2-7h5q4 0 5-3t-3-3h-8L9 31Z"
+          /></svg
+        >ProCast <small id="build">V5.8</small></strong
+      ><button id="match" onclick="openPanel('Event')"></button>
+      <span id="desk">Ads + Switcher</span>
+      <div class="fill"></div>
+      <span id="status">Rehearsal</span><time id="clock">00:00:00</time
+      ><button
+        onclick="openPanel('Shortcuts')"
+        title="Shortcuts"
+        id="keys"
+      ></button
+      ><button
+        class="primary"
+        onclick="openPanel('Output')"
+        id="start"
+      ></button>
+    </header>
+    <div id="outputLine" role="status" hidden></div>
+    <div id="scoreDesk"></div>
+    <div id="shell">
+      <nav></nav>
+      <main>
+        <div class="screens">
+          <section>
+            <div class="label">
+              <b>● &nbsp; PREVIEW</b><span id="pn"></span
+              ><small class="signal" id="pvHealth"></small
+              ><button
+                onclick="zoom('preview')"
+                title="Expand preview"
+              ></button>
+            </div>
+            <canvas id="preview" width="960" height="540"></canvas>
+          </section>
+          <section>
+            <div class="label">
+              <b>● &nbsp; PROGRAM</b><span id="gn"></span
+              ><small class="signal" id="pgHealth"></small
+              ><button
+                onclick="zoom('program')"
+                title="Expand program"
+              ></button>
+            </div>
+            <canvas id="program" width="1920" height="1080"></canvas>
+          </section>
+        </div>
+        <div id="bar"></div>
+        <button id="phoneSummary" hidden onclick="inputDesk()"></button>
+        <div id="safety">
+          <button id="cover" onclick="emergencyCover()">
+            Emergency cover <kbd>Shift + Esc</kbd>
+          </button>
+          <span id="safeText"></span>
+          <button onclick="act('slate', false)" id="safe">
+            Resume program
+          </button>
+        </div>
+        <article>
+          <div class="row">
+            <h2 id="sources"></h2>
+            <span id="count"></span
+            ><button id="inputButton" onclick="inputDesk()">+ Sources</button>
+            <div class="fill"></div>
+            <div id="pages"></div>
+          </div>
+          <div id="grid"></div>
+          <div class="row small">
+            <span>Click to preview &nbsp; · &nbsp; Double-click to take</span>
+            <div class="fill"></div>
+            <button id="pin" onclick="act('secondary', s.preview)">
+              Send preview to second view
+            </button>
+          </div>
+        </article>
+      </main>
+      <aside>
+        <article id="quick">
+          <div class="row">
+            <h2>Sponsor ads</h2>
+            <div class="fill"></div>
+            <button onclick="openLibrary()">Setup</button>
+          </div>
+          <select
+            aria-label="Sponsor name"
+            id="sponsorPicker"
+            onchange="selectSponsor(+this.value)"
+          ></select>
+          <div id="cueCard"></div>
+          <select
+            aria-label="Ad format"
+            id="adType"
+            onchange="
+              mode = +this.value;
+              displayCue();
+            "
+          ></select>
+          <div class="row">
+            <button class="primary" id="showNow" onclick="showNow()">
+              Show</button
+            ><button id="endNow" onclick="endNow()">Hide</button>
+          </div>
+          <small id="onAir"></small><small id="adName"></small>
+        </article>
+        <article id="mix"></article>
+        <article id="sounds"></article>
+      </aside>
+    </div>
+    <dialog>
+      <div class="row">
+        <h2 id="topic"></h2>
+        <div class="fill"></div>
+        <button id="close" onclick="modal.close()"></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <div id="toast"></div>
+    <script src="icons.js"></script>
+    <script src="model.js"></script>
+    <script src="roles.js"></script>
+    <script src="metrics.js"></script>
+    <script src="publisher.js"></script>
+    <script src="inputs.js"></script>
+    <script src="continuity.js"></script>
+    <script src="studio.js"></script>
+  </body>
+</html>

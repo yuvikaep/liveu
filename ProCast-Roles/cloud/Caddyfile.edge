@@ -1,0 +1,24 @@
+{$JOIN_HOST} {
+    header Strict-Transport-Security "max-age=31536000"
+    @public path / /guest.js /guest.css /publisher.js /observer.apk /control /ready
+    handle @public {
+        reverse_proxy https://{$PRIMARY_HOST} https://{$BACKUP_HOST} {
+            lb_policy first
+            health_uri /ready
+            health_interval 2s
+            health_timeout 2s
+            health_status 200
+            fail_duration 5s
+            max_fails 1
+            unhealthy_status 503
+            lb_try_duration 4s
+            lb_try_interval 250ms
+            header_up Host {upstream_hostport}
+            transport http {
+                dial_timeout 2s
+                versions 1.1
+            }
+        }
+    }
+    respond 404
+}
