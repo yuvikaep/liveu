@@ -228,6 +228,7 @@ export class CloudLinks {
         headers: {
           Authorization: "Bearer " + this.secret,
           "X-ProCast-Session": g.token,
+          "X-ProCast-Code": g.roomCode || "",
         },
         handshakeTimeout: 6000,
         perMessageDeflate: false,

@@ -58,6 +58,7 @@ export class Guests {
     if (this.server) throw Error("Web link already enabled");
     this.token = randomBytes(24).toString("hex");
     const server = (this.server = http.createServer((req, res) => {
+      if (this.joinHandler?.(req, res)) return;
       if (this.cloudOnly) {
         if (req.url === "/ready")
           return res

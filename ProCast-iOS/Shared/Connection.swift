@@ -10,6 +10,7 @@ struct Connection: Codable {
     var token: String
     var name: String
     var audio: Bool
+    var studioCode: String? = nil
     static var group: String { Bundle.main.object(forInfoDictionaryKey: "ProCastGroup") as? String ?? "" }
     static var defaults: UserDefaults { UserDefaults(suiteName: group)! }
     static func load() throws -> Connection {
@@ -56,7 +57,11 @@ struct Connection: Codable {
     }
 }
 
-final class StudioTrust: NSObject, URLSessionDelegate {
+final class StudioTrust: NSObject, URLSessionDelegate, URLSessionTaskDelegate {
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
+        completionHandler(nil)
+    }
     let config: Connection
     init(_ config: Connection) { self.config=config }
     func urlSession(_ session: URLSession, didReceive challenge: URLAuthenticationChallenge,
@@ -78,5 +83,36 @@ enum BroadcastRecovery {
     static func isTerminal(closeCode: Int) -> Bool {
         if closeCode == 4010 || closeCode == 4011 { return false }
         return closeCode >= 4000 || closeCode == 1000 || closeCode == 1008
+    }
+}
+
+extension Connection {
+    static func resolve(code: String, name: String, audio: Bool) async throws -> Connection {
+        guard code.range(of:"^[0-9]{6}$",options:.regularExpression) != nil else {throw failure("Enter a six-digit studio code.")}
+        guard let endpoint=Bundle.main.object(forInfoDictionaryKey:"ProCastJoinURL") as? String,
+              let url=URL(string:endpoint),url.scheme=="https",let host=url.host,
+              url.path=="/api/join",url.user==nil,url.password==nil,url.query==nil,url.fragment==nil else {
+            throw failure("This build has no connection server configured. Ask the studio owner for the configured ProCast app.")
+        }
+        let pin=Bundle.main.object(forInfoDictionaryKey:"ProCastJoinPin") as? String ?? ""
+        let bootstrap=Connection(host:host,port:url.port ?? 443,pin:pin,room:code,token:"",name:name,audio:audio)
+        let session=URLSession(configuration:.ephemeral,delegate:StudioTrust(bootstrap),delegateQueue:nil)
+        defer { session.invalidateAndCancel() }
+        var request=URLRequest(url:url);request.httpMethod="POST";request.timeoutInterval=10
+        request.setValue("application/json",forHTTPHeaderField:"Content-Type")
+        request.httpBody=try JSONSerialization.data(withJSONObject:["code":code])
+        let (data,response)=try await session.data(for:request)
+        guard data.count<4096,let http=response as? HTTPURLResponse else {throw failure("Invalid studio response.")}
+        guard http.statusCode==200 else {
+            throw failure(http.statusCode==429 ? "Too many attempts. Wait one minute." : "Studio unavailable. Check the code and ask your director to start the studio.")
+        }
+        struct Reply:Decodable {let invite:String}
+        let reply=try JSONDecoder().decode(Reply.self,from:data)
+        var result=try parse(reply.invite,name:name,audio:audio)
+        guard result.host==host,result.port==bootstrap.port,result.pin.lowercased()==pin.lowercased() else {
+            throw failure("Studio address did not match the configured server.")
+        }
+        result.studioCode=code
+        return result
     }
 }

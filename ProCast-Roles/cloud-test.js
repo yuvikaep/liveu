@@ -90,13 +90,14 @@ admin.on("message", (d, b) => {
   if (m.state) program = m.state;
 });
 const phones = [];
-async function join(node, index) {
+async function join(node, index, identity=randomUUID()) {
   const w = dial(
     cloud[node].server,
     "/control",
     index % 2 ? { origin } : { headers: { "x-procast-invite": guests.token } },
   );
   phones.push(w);
+  w.clientIdentity=identity;
   w.on("message", (d) => Object.assign(w, JSON.parse(d)));
   await once(w, "open");
   w.send(
@@ -104,7 +105,7 @@ async function join(node, index) {
       "join",
       guests.token,
       "Phone" + index,
-      randomUUID(),
+      w.clientIdentity,
       5,
       "screen",
       "bgmi",
@@ -121,6 +122,13 @@ try {
       cloud.every((c) => c.relayReady()) && guests.info().relays.every(Boolean),
     "two active links",
   );
+  assert(cloud.every(c=>c.roomCode==='123456'),'Studio code registered on both relays');
+  const req=new (await import('node:events')).EventEmitter();
+  Object.assign(req,{url:'/api/join',method:'POST',headers:{},socket:{remoteAddress:'test'}});
+  let resolved;
+  const res={writeHead(status){assert.equal(status,200);return this},end(data){resolved=JSON.parse(data)}};
+  cloud[0].server.emit('request',req,res);req.emit('data','{"code":"123456"}');req.emit('end');
+  assert.equal(resolved.invite,origin+'/#'+guests.token);
   const bad = dial(cloud[0].server, "/control", { origin });
   await once(bad, "open");
   bad.send('["join","wrong"]');
@@ -201,6 +209,15 @@ try {
   await until(() => program.creative === file, "cleared full screen");
   act("hide", program.started);
   await until(() => !program.sponsor, "return");
+  const first=phones[0], identity=first.clientIdentity, oldSlot=first.slot;
+  first.terminate();await until(()=>!Object.values(names).includes('Phone0'),'old connection removed');
+  const again=dial(cloud[0].server,'/control',{headers:{'x-procast-invite':guests.token}});
+  again.on('message',d=>Object.assign(again,JSON.parse(d)));
+  await once(again,'open');again.send(JSON.stringify(['join',guests.token,'Phone0',identity,5,'screen','bgmi']));
+  await until(()=>again.slot===oldSlot,'same installation rejoined without duplicate-name rejection');
+  assert.equal(again.verified,false,'Reconnected media remains under director review');
+  again.clientIdentity=identity;
+  phones[0]=again;
   links.nodes[0].socket.terminate();
   await until(
     () => program.slate && Object.keys(names).length === 0,
@@ -208,8 +225,8 @@ try {
   );
   assert.equal(guests.info().relays[1], true);
   assert.equal(guests.info().url, origin + "/#" + guests.token);
-  await Promise.all(Array.from({ length: 50 }, (_, i) => join(1, i)));
-  await until(() => requests.length === 50, "backup requests");
+  await Promise.all(Array.from({ length: 50 }, (_, i) => join(1, i, phones[i].clientIdentity)));
+  await until(() => requests.length === 25, "browser guests need fresh approval; native devices retain admission");
   for (const r of requests) act("admit", r.id, true);
   await until(
     () =>
@@ -219,7 +236,7 @@ try {
   assert(phones.slice(50).every((w) => w.verified === false));
   assert.deepEqual(errors, []);
   console.log(
-    "Primary loss, cover, same invite on standby, 50 fresh admissions, MP4 confirmation and hide passed",
+    "Primary loss, cover, same invite on standby, 25 native recoveries, 25 fresh web admissions, MP4 confirmation and hide passed",
   );
 } finally {
   guests.stop();

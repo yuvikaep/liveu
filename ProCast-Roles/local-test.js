@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { localCredentials } from "./local-credentials.js";
 process.chdir(fileURLToPath(new URL(".", import.meta.url)));
+const codeTest = process.argv.includes("--code-test");
 const youtube = process.argv.includes("--youtube-test");
 const iphone = process.argv.includes("--iphone");
 if(iphone&&!youtube)throw Error("Use Test-iPhone-PUBG.command");
@@ -20,7 +21,7 @@ const lane = process.argv.includes("--backup")
 if (field && lane !== "auto")
   throw Error("Field tests use local encoding only");
 if (live && youtube) throw Error("Choose a single output mode");
-const port = live ? "3183" : youtube ? "3182" : "3181";
+const port = codeTest ? "3184" : live ? "3183" : youtube ? "3182" : "3181";
 const fps = 25;
 function generate(pattern) {
   const encoded = execFileSync(
@@ -109,6 +110,7 @@ Object.assign(process.env, {
   ROOM_CODE: code,
   OBSERVER_REVIEW: "1",
   PROCAST_IPHONE:iphone?"1":"",
+  PROCAST_CODE_TEST:codeTest?"1":"",
   DEMO_TOKEN: live || iphone ? "" : randomBytes(24).toString("hex"),
   HOST: "127.0.0.1",
   PORT: port,
@@ -129,6 +131,13 @@ hub.on("error", (e) => {
   process.exit(1);
 });
 if (!server.listening) await once(server, "listening");
+if (codeTest) {
+  const host=wireless.addresses()[0];
+  if (!host) throw Error("Connect the Mac to a network for the phone test");
+  wireless.start(host);
+  await once(wireless.server,'listening');
+  console.log('Code-only local test endpoint: https://'+host+':'+wireless.port+'/api/join');
+}
 const base = "http://127.0.0.1:" + port;
 let mirror="";
 if(iphone){
@@ -175,7 +184,7 @@ console.log(
     "\nPoints Table: " +
     scores,
 );
-if (process.platform === "darwin")
+if (process.platform === "darwin" && !process.env.PROCAST_NO_OPEN)
   spawn("open", ["-a", "Google Chrome", ...(iphone?[session,mirror]:[scores, session])]);
 for (const sig of ["SIGINT", "SIGTERM"])
   process.once(sig, () => {

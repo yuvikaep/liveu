@@ -1,3 +1,4 @@
+import { joinCodeHandler } from "./join-code.js";
 import { createServer } from "node:https";
 import { X509Certificate, randomBytes, timingSafeEqual } from "node:crypto";
 import { isIPv4 } from "node:net";
@@ -133,13 +134,19 @@ export class Wireless {
     const { cert, key, pin, fingerprint } = credentials(".procast-observer");
     const web = (this.server = createServer(
       { cert, key, minVersion: "TLSv1.2", handshakeTimeout: 6000 },
-      (_, res) => res.writeHead(404).end(),
+      (req, res) => { if (!this.joinHandler?.(req,res)) res.writeHead(404).end(); },
     ));
     const ws = (this.ws = new WebSocketServer({
       noServer: true,
       maxPayload: 4 * 1024 * 1024,
       perMessageDeflate: false,
     }));
+    if (!this.remote && this.roomCode) {
+      this.joinHandler = joinCodeHandler(() => this.host ? {
+        code: this.roomCode,
+        invite: 'procastios://join?' + new URLSearchParams({host:this.host,port:String(this.port),pin:fingerprint,room:this.roomCode}),
+      } : null);
+    }
     this.pending = true;
     if (this.remote) this.token = randomBytes(16).toString("hex");
     web.maxConnections = 70;
@@ -244,6 +251,9 @@ export function parseVitals(raw) {
     profile: [
       "360p15",
       "720p30",
+      "480p15",
+      "360p12",
+      "480p24",
       "1080p60",
       "1080p30",
       "360p6",

@@ -1,6 +1,6 @@
 {$JOIN_HOST} {
     header Strict-Transport-Security "max-age=31536000"
-    @public path / /guest.js /guest.css /publisher.js /observer.apk /control /ready
+    @public path / /guest.js /guest.css /publisher.js /observer.apk /api/join /control /ready
     handle @public {
         reverse_proxy https://{$PRIMARY_HOST} https://{$BACKUP_HOST} {
             lb_policy first

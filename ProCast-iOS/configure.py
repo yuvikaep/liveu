@@ -1,4 +1,4 @@
-import json,plistlib,re
+import json,plistlib,re,os
 from pathlib import Path
 root=Path(__file__).resolve().parent
 bundle=input("Unique app bundle identifier [net.procast.observer]: ").strip() or "net.procast.observer"
@@ -8,7 +8,7 @@ assert re.fullmatch(r"[A-Z0-9]{10}",team),"Invalid Team ID"
 group="group."+bundle
 def plist(name,data):
  (root/name).write_bytes(plistlib.dumps(data))
-common={"CFBundleDevelopmentRegion":"en","CFBundleExecutable":"$(EXECUTABLE_NAME)","CFBundleIdentifier":"$(PRODUCT_BUNDLE_IDENTIFIER)","CFBundleInfoDictionaryVersion":"6.0","CFBundleName":"$(PRODUCT_NAME)","CFBundleDisplayName":"$(PRODUCT_NAME)","CFBundleShortVersionString":"0.1.0","CFBundleVersion":"1","ProCastGroup":group,"NSLocalNetworkUsageDescription":"Send your approved gameplay to the ProCast studio on your local network."}
+common={"CFBundleDevelopmentRegion":"en","CFBundleExecutable":"$(EXECUTABLE_NAME)","CFBundleIdentifier":"$(PRODUCT_BUNDLE_IDENTIFIER)","CFBundleInfoDictionaryVersion":"6.0","CFBundleName":"$(PRODUCT_NAME)","CFBundleDisplayName":"$(PRODUCT_NAME)","CFBundleShortVersionString":"0.1.0","CFBundleVersion":"1","ProCastGroup":group,"ProCastJoinURL":os.environ.get("PROCAST_JOIN_URL",""),"ProCastJoinPin":os.environ.get("PROCAST_JOIN_PIN",""),"NSLocalNetworkUsageDescription":"Send your approved gameplay to the ProCast studio on your local network."}
 plist("App/Info.plist",{**common,"CFBundlePackageType":"APPL","UILaunchScreen":{},"CFBundleURLTypes":[{"CFBundleURLName":bundle,"CFBundleURLSchemes":["procastios"]}],"UIApplicationSceneManifest":{"UIApplicationSupportsMultipleScenes":False}})
 plist("Broadcast/Info.plist",{**common,"CFBundlePackageType":"XPC!","NSExtension":{"NSExtensionPointIdentifier":"com.apple.broadcast-services-upload","NSExtensionPrincipalClass":"$(PRODUCT_MODULE_NAME).SampleHandler","RPBroadcastProcessMode":"RPBroadcastProcessModeSampleBuffer"}})
 plist("App/App.entitlements",{"com.apple.security.application-groups":[group]})

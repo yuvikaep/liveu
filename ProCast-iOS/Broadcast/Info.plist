@@ -33,5 +33,9 @@
 	<string>Send your approved gameplay to the ProCast studio on your local network.</string>
 	<key>ProCastGroup</key>
 	<string>group.net.procast.observer</string>
+	<key>ProCastJoinPin</key>
+	<string></string>
+	<key>ProCastJoinURL</key>
+	<string></string>
 </dict>
 </plist>

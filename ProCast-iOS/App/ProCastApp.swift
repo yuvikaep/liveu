@@ -23,6 +23,7 @@ struct BroadcastButton: UIViewRepresentable {
 struct JoinView: View {
     private let accent = Color(red: 0.76, green: 0.96, blue: 0.31)
     private let background = Color(red: 0.045, green: 0.06, blue: 0.09)
+    @ViewState<Bool> private var connecting = false
     @ViewState<String> private var invite = ""
     @ViewState<String> private var name = "iPhone Player"
     @ViewState<Bool> private var audio = true
@@ -37,9 +38,9 @@ struct JoinView: View {
             _invite = ViewState(wrappedValue: config.inviteURL)
             _name = ViewState(wrappedValue: config.name)
             _audio = ViewState(wrappedValue: config.audio)
-            _room = ViewState(wrappedValue: config.room)
+            _room = ViewState(wrappedValue: config.studioCode ?? config.room)
             _paired = ViewState(wrappedValue: config.token.isEmpty)
-            _saved = ViewState(wrappedValue: true)
+            _saved = ViewState(wrappedValue: config.studioCode != nil)
         }
     }
 
@@ -114,35 +115,14 @@ struct JoinView: View {
                     .padding(.horizontal, 10).padding(.vertical, 6)
                     .background(Color.white.opacity(0.06), in: Capsule())
             }
-            if paired {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Room code").font(.subheadline).foregroundStyle(.secondary)
-                    TextField("000000", text: $room)
-                        .font(.system(.largeTitle, design: .monospaced, weight: .bold))
-                        .tracking(5).keyboardType(.numberPad)
-                        .textInputAutocapitalization(.never).autocorrectionDisabled()
-                        .accessibilityLabel("Six digit room code")
-                    HStack {
-                        Label("Studio remembered", systemImage: "checkmark.shield")
-                            .font(.caption).foregroundStyle(.secondary)
-                        Spacer()
-                        Button("Change") { paired = false; saved = false; error = nil }
-                            .font(.caption.weight(.semibold)).frame(minHeight: 44)
-                            .accessibilityLabel("Change paired studio")
-                    }
-                }
-            } else {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Connect your studio").font(.title3.bold())
-                    Text("Paste your director’s invite once.")
-                        .font(.subheadline).foregroundStyle(.secondary)
-                    TextField("Studio invite", text: $invite, axis: .vertical)
-                        .lineLimit(2...3).font(.callout)
-                        .textInputAutocapitalization(.never).autocorrectionDisabled()
-                        .padding(14)
-                        .background(Color.black.opacity(0.2), in: RoundedRectangle(cornerRadius: 12))
-                        .accessibilityLabel("Private studio invite")
-                }
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Studio code").font(.subheadline).foregroundStyle(.secondary)
+                TextField("000000", text: $room)
+                    .font(.system(.largeTitle, design: .monospaced, weight: .bold))
+                    .tracking(5).keyboardType(.numberPad)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    .accessibilityLabel("Six digit studio code")
+                Text("Get this code from your director.").font(.caption).foregroundStyle(.secondary)
             }
         }.padding(20).background(cardBackground)
     }
@@ -182,12 +162,12 @@ struct JoinView: View {
                 .padding(18)
                 .background(RoundedRectangle(cornerRadius: 22).fill(accent.opacity(0.08)))
                 .overlay(RoundedRectangle(cornerRadius: 22).stroke(accent.opacity(0.4), lineWidth: 1))
-                Text("Ready to start · Feed approval happens in your studio")
+                Text("Studio found · Start broadcast to send a join request")
                     .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
             } else {
                 Button(action: saveStudio) {
                     HStack {
-                        Text(paired ? "Save room" : "Connect studio")
+                        Text(connecting ? "Connecting…" : "Join studio")
                         Spacer()
                         Image(systemName: "arrow.right")
                     }
@@ -195,8 +175,8 @@ struct JoinView: View {
                     .padding(20).frame(maxWidth: .infinity)
                     .background(accent, in: RoundedRectangle(cornerRadius: 18))
                 }
-                .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || invite.isEmpty)
-                .opacity(name.trimmingCharacters(in: .whitespaces).isEmpty || invite.isEmpty ? 0.45 : 1)
+                .disabled(connecting || name.trimmingCharacters(in: .whitespaces).isEmpty || room.count != 6)
+                .opacity(connecting || name.trimmingCharacters(in: .whitespaces).isEmpty || room.count != 6 ? 0.45 : 1)
             }
         }
     }
@@ -219,11 +199,11 @@ struct JoinView: View {
                     Text("Stop from the iPhone recording indicator or Control Center.")
                 }
                 Section("Connection") {
-                    Text("For this local test, use the same Wi-Fi as your studio. Saved means your invite is stored, not that the feed is connected.")
+                    Text("Enter the studio code. This build uses its configured connection server. The local test server is only reachable on the test network; a deployed server supports other networks.")
                     Text("The app retries temporary network failures while the system broadcast remains active. Your director may need to review the feed again.")
                 }
                 Section("Test build") {
-                    Text("Screen and supported game audio, up to 720p12. Face camera is not included. Real network recovery testing is pending.")
+                    Text("Screen and supported game audio. Quality adapts to network conditions. Face camera is not included.")
                 }
             }
             .navigationTitle("Quick help").navigationBarTitleDisplayMode(.inline)
@@ -231,27 +211,22 @@ struct JoinView: View {
         }.tint(accent)
     }
 
-    private func draft() throws -> Connection {
-        var config = try Connection.parse(invite, name: name, audio: audio)
-        if paired {
-            guard room.range(of: "^[0-9]{6}$", options: .regularExpression) != nil else {
-                throw Connection.failure("Enter a six-digit room code.")
-            }
-            config.room = room
-        }
-        return config
-    }
     private func refreshSavedState() {
         error = nil
-        guard let config = try? draft(), let stored = try? Connection.load() else { saved = false; return }
-        saved = config.inviteURL == stored.inviteURL && config.name == stored.name && config.audio == stored.audio
+        guard let stored = try? Connection.load() else { saved = false; return }
+        saved = stored.studioCode == room && stored.name == name && stored.audio == audio
     }
     private func saveStudio() {
-        do {
-            let config = try draft()
-            try config.save()
-            invite = config.inviteURL; room = config.room; paired = config.token.isEmpty
-            saved = true; error = nil
-        } catch { saved = false; self.error = error.localizedDescription }
+        guard !connecting else {return}
+        connecting=true;error=nil
+        let requestedCode=room, requestedName=name, requestedAudio=audio
+        Task { @MainActor in
+            defer { connecting=false }
+            do {
+                let config=try await Connection.resolve(code:requestedCode,name:requestedName,audio:requestedAudio)
+                guard room==requestedCode,name==requestedName,audio==requestedAudio else {return}
+                try config.save();saved=true
+            } catch { saved=false;self.error=error.localizedDescription }
+        }
     }
 }

@@ -44,7 +44,7 @@ const snapshot = field
     ? "live-match.json"
     : "match.json";
 const youtubeTest = env.NODE_ENV === "youtube-test";
-if (youtubeTest && (env.HOST !== "127.0.0.1" || port !== 3182 || youtubeKey))
+if (youtubeTest && (env.HOST !== "127.0.0.1" || port !== (env.PROCAST_CODE_TEST === "1" ? 3184 : 3182) || youtubeKey))
   throw Error("Test requires local-only port 3182 and no environment key");
 if (real && !/^\d{6}$/.test(room))
   throw Error("ROOM_CODE must have six digits");
@@ -512,6 +512,8 @@ function networkChanged(error) {
 }
 export const guests = new Guests(hub, port + 200, networkChanged);
 export const wireless = new Wireless(hub, port + 100, networkChanged);
+guests.roomCode = room;
+wireless.roomCode = room;
 export const remote = new Wireless(hub, port + 100, networkChanged, true);
 function audioState(f, now) {
   if (f.mode === "camera") return "Camera only";
@@ -685,7 +687,7 @@ hub.on("connection", (w, req) => {
           profile();
         }
       }
-      if (w.owner || w.revoked || w.guest) assigned.delete(w.name);
+      if (w.owner || w.revoked || (w.guest && !w.nativeGuest)) assigned.delete(w.name);
       else if (review && !w.demo) {
         const reservation = assigned.get(w.name);
         setTimeout(() => {
@@ -855,8 +857,7 @@ hub.on("connection", (w, req) => {
             if (
               assigned.get(name)?.identity !== identity ||
               (assigned.get(name)?.session || null) !==
-                (w.guest ? guests.token : w.remote ? remote.token : null) ||
-              w.guest
+                (w.guest ? guests.token : w.remote ? remote.token : null)
             ) {
               if (assigned.has(name))
                 return w.close(4003, "Choose another name");
@@ -979,6 +980,7 @@ hub.on("connection", (w, req) => {
         return;
       }
       if (data.length > 4096) return w.close();
+      if (env.PROCAST_CODE_TEST === "1" && JSON.parse(data)?.[0] === "stream") throw Error("Code joining test does not send YouTube output");
       let action = JSON.parse(data),
         [op, v, i] = action;
       if (op === "cadence" && output?.socket === w && output.report) {

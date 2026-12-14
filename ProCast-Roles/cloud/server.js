@@ -1,3 +1,4 @@
+import { joinCodeHandler } from "../join-code.js";
 import { timingSafeEqual } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { WebSocketServer } from "ws";
@@ -32,9 +33,11 @@ export function createRelay(secret, publicOrigin) {
       return socket.destroy();
     admin.handleUpgrade(req, socket, head, (ws) => {
       guests.token = token;
+      guests.roomCode = /^\d{6}$/.test(req.headers["x-procast-code"] || "") ? req.headers["x-procast-code"] : "";
       relay.attach(ws, token);
     });
   };
+  guests.joinHandler = joinCodeHandler(() => relay.link?.readyState === 1 && guests.roomCode ? {code:guests.roomCode,invite:origin + "/#" + guests.token} : null);
   guests.relayReady = () => relay.link?.readyState === 1;
   relay.change = () => {
     guests.token = "";
