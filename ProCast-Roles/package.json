@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "test": "node join-code-test.js && node test.js && node asset-test.js && node v3-test.js && node wireless-test.js && node remote-test.js && node web-test.js && node publisher-test.js && node playout-test.js && node cloud-test.js",
+    "test": "node decoder-recovery-test.js && node low-bandwidth-test.js && node join-code-test.js && node test.js && node asset-test.js && node v3-test.js && node wireless-test.js && node remote-test.js && node web-test.js && node publisher-test.js && node playout-test.js && node cloud-test.js",
     "verify": "npm test && node local-test.js --verify && node output-test.js && node recovery-test.js && node continuity-test.js && node continuity-test.js --dual && node continuity-test.js --backup && node continuity-test.js --field && node standby-test.js && node continuity-media-test.js && node field-report-test.js && node endurance-test.js && node android/offline/verify.mjs ProCast-Observer-V5.6.apk",
     "smoke": "node smoke.js",
     "local": "node local-test.js"

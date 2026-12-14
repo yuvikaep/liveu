@@ -1166,6 +1166,21 @@ setInterval(() => {
       : "No current video";
   }
 }, 1000);
+const decoderRetryAt = {};
+function requestDecoderKey(n) {
+  const now = performance.now();
+  if (now - (decoderRetryAt[n] ?? -Infinity) < 500) return;
+  decoderRetryAt[n] = now;
+  act("requestKey", n);
+}
+function discardDecoder(n, decoder) {
+  if (decoders[n] !== decoder) return;
+  delete decoders[n];
+  if (decoder && decoder.state !== "closed") {
+    try { decoder.close(); } catch {}
+  }
+  requestDecoderKey(n);
+}
 function packet(data) {
   let [n, type] = new Uint8Array(data, 0, 2);
   if (type === 5 || type === 6) return cameraPacket(n, type, data);
@@ -1195,21 +1210,21 @@ function packet(data) {
     return;
   }
   if (!window.VideoDecoder) return;
+  let d = decoders[n];
   try {
-    let d = decoders[n];
     if (!d || d.state === "closed") {
-      if (type !== 1) return;
+      if (type !== 1) { requestDecoderKey(n); return; }
       d = decoders[n] = new VideoDecoder({
-        output: (f) => acceptFrame(n, f),
-        error: () => {
-          delete decoders[n];
+        output: (f) => {
+          if (decoders[n] === d) acceptFrame(n, f);
+          else f.close();
         },
+        error: () => discardDecoder(n, d),
       });
       d.configure({ codec: "avc1.42E02A", optimizeForLatency: true });
     }
     if (d.decodeQueueSize > 8) {
-      d.close();
-      act("requestKey", n);
+      discardDecoder(n, d);
       return;
     }
     d.decode(
@@ -1220,7 +1235,7 @@ function packet(data) {
       }),
     );
   } catch {
-    delete decoders[n];
+    discardDecoder(n, d);
   }
 }
 function connect() {

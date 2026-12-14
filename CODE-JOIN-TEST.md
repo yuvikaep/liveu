@@ -40,3 +40,9 @@ This reduces network load and stale queues; it cannot promise uninterrupted vide
 - Game loading produced intermittent frame gaps and triggered cover/review; the cause of those gaps is not yet isolated. Do not treat this as an uninterrupted-stream guarantee.
 - One-minute gameplay sample: 30 telemetry samples at 20–25 fps, no stale/invisible samples, no additional late/skipped packets or resyncs; game sound detected in 29 samples. This measures receiver telemetry, not perceived end-to-end latency.
 - Long-duration gameplay, listening verification of audio, physical network outage recovery, and public cellular testing remain to be verified. No YouTube output was sent.
+
+## Low-bandwidth update
+
+The current iPhone build targets 360p15 at 380 kbps video, reducing to 270p12 at 220 kbps during congestion. Game audio uses 16 kHz mono PCM (256 kbps) over the phone uplink; the receiver expands it to the existing 48 kHz mixer format. This trades picture detail and audio fidelity for lower upload demand. Install the matching receiver before this app update.
+
+The decoder now closes failed instances, requests bounded keyframes and rejects callbacks from replaced decoders. Unit recovery tests pass. An 8-second synthetic 1 Mbps paced-link test delivered 120 H.264 frames and 400 audio packets at approximately 706 kbps including modeled packet overhead, maximum simulated link queue 100 ms, and no playout resets. This is not yet a real iPhone cellular 1 Mbps test.

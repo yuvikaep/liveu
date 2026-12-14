@@ -1,3 +1,4 @@
+import { expandPCM16 } from "./audio-pcm.js";
 import { encoding } from "./encoder-profile.js";
 import { FieldReport } from "./field-report.js";
 import { Playout, studioReserve } from "./playout.js";
@@ -906,6 +907,10 @@ hub.on("connection", (w, req) => {
           const kind = data[0] & 127;
           data = data.subarray(4);
           data[0] = kind;
+        }
+        if (binary && data[0] === 7) {
+          if (!w.appleSource || stamp === null) return w.close(4003, "Invalid native audio");
+          data = expandPCM16(data);
         }
         if (binary && (data[0] === 5 || data[0] === 6)) {
           if (

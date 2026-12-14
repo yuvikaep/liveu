@@ -19,3 +19,5 @@ cloud/*
 !cloud/start.js
 !cloud/bridge.js
 !cloud/probe.js
+
+!audio-pcm.js

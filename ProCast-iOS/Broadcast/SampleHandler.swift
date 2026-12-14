@@ -21,7 +21,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
     private var inputFormat: AVAudioFormat?
     private var congestedUntil=0.0
     private var videoAttempt=0.0
-    private var outputFormat=AVAudioFormat(commonFormat:.pcmFormatInt16,sampleRate:48000,channels:1,interleaved:true)!
+    private var outputFormat=AVAudioFormat(commonFormat:.pcmFormatInt16,sampleRate:16000,channels:1,interleaved:true)!
 
     override func broadcastStarted(withSetupInfo setupInfo:[String:NSObject]?) {
         queue.async {
@@ -197,7 +197,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
         let now=ProcessInfo.processInfo.systemUptime
         if pendingBytes>100000 {congestedUntil=now+8}
         let reduced=now<congestedUntil
-        let fps=high ? (reduced ? 24:30):12
+        let fps=high ? (reduced ? 12:15):10
         guard now-videoAttempt>=1.0/Double(fps),videoPending<2,
               let pixel=CMSampleBufferGetImageBuffer(sample) else{return}
         videoAttempt=now
@@ -211,18 +211,18 @@ final class SampleHandler: RPBroadcastSampleHandler {
             image=image.oriented(upright)
         }
         let bounds=image.extent
-        let long=high ? (reduced ? 854.0:1280.0):640.0
-        let short=high ? (reduced ? 480.0:720.0):360.0
+        let long=high ? (reduced ? 480.0:640.0):480.0
+        let short=high ? (reduced ? 270.0:360.0):270.0
         let scale=min(long/max(bounds.width,bounds.height),short/min(bounds.width,bounds.height),1)
         let width=max(2,Int(bounds.width*scale)/2*2),height=max(2,Int(bounds.height*scale)/2*2)
-        let profile=high ? (reduced ? "480p24":"720p30"):"360p12"
+        let profile=high ? (reduced ? "270p12":"360p15"):"270p12"
         image=image.transformed(by:CGAffineTransform(translationX:-bounds.minX,y:-bounds.minY))
             .transformed(by:CGAffineTransform(scaleX:Double(width)/bounds.width,y:Double(height)/bounds.height))
         if videoEncoder?.width != width || videoEncoder?.height != height || encodingProfile != profile {
             resetEncoder();encodingProfile=profile
             let current=encoderGeneration
             do {
-                videoEncoder=try H264Capture(width:width,height:height,fps:fps,bitrate:high ? (reduced ? 900000:2200000):350000) { [weak self] data,key in
+                videoEncoder=try H264Capture(width:width,height:height,fps:fps,bitrate:high ? (reduced ? 220000:380000):180000) { [weak self] data,key in
                     guard let self=self else{return}
                     self.queue.async {
                         guard !self.stopped,self.encoderGeneration==current else{return}
@@ -249,7 +249,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
         guard CMSampleBufferCopyPCMDataIntoAudioBufferList(sample,at:0,frameCount:Int32(input.frameLength),into:input.mutableAudioBufferList)==noErr else{return}
         if inputFormat != format {inputFormat=format;converter=AVAudioConverter(from:format,to:outputFormat)}
         guard let converter=converter,
-              let output=AVAudioPCMBuffer(pcmFormat:outputFormat,frameCapacity:AVAudioFrameCount(ceil(Double(input.frameLength)*48000/format.sampleRate)+64)) else{return}
+              let output=AVAudioPCMBuffer(pcmFormat:outputFormat,frameCapacity:AVAudioFrameCount(ceil(Double(input.frameLength)*16000/format.sampleRate)+64)) else{return}
         var supplied=false
         var error:NSError?
         converter.convert(to:output,error:&error){_,status in
@@ -260,7 +260,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
         let samples=Int(output.frameLength)
         for offset in stride(from:0,to:samples,by:1024) {
             let count=min(1024,samples-offset)
-            media(3,Data(bytes:channel.advanced(by:offset),count:count*2))
+            media(7,Data(bytes:channel.advanced(by:offset),count:count*2))
         }
         lastAudio=ProcessInfo.processInfo.systemUptime
     }
