@@ -36,4 +36,7 @@ This reduces network load and stale queues; it cannot promise uninterrupted vide
 - Simulation: 50 WebSocket clients and 1,500 H.264 packets; primary loss recovered 25 native senders and admitted 25 web senders again.
 - iOS build succeeded and updated app installed and launched on the connected iPhone.
 - Real iPhone joined with the six-digit code and H.264 video decoded in the local Studio. Initial static-app telemetry showed approximately 20 fps, 400 kbps, and zero late/skipped packets or resyncs during that observed interval.
-- BGMI landscape, game audio, sustained gameplay, physical network outage recovery, and public cellular testing remain to be verified. No YouTube output was sent.
+- Real BGMI landscape was visually upright; the browser decoded gameplay and a Take action switched it into Program. Game audio packets and non-silent sound were detected by the receiver.
+- Game loading produced intermittent frame gaps and triggered cover/review; the cause of those gaps is not yet isolated. Do not treat this as an uninterrupted-stream guarantee.
+- One-minute gameplay sample: 30 telemetry samples at 20–25 fps, no stale/invisible samples, no additional late/skipped packets or resyncs; game sound detected in 29 samples. This measures receiver telemetry, not perceived end-to-end latency.
+- Long-duration gameplay, listening verification of audio, physical network outage recovery, and public cellular testing remain to be verified. No YouTube output was sent.
