@@ -20,7 +20,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
     private var converter: AVAudioConverter?
     private var inputFormat: AVAudioFormat?
     private var congestedUntil=0.0
-    private var videoAttempt=0.0
+    private var videoCadence=CaptureCadence()
     private var outputFormat=AVAudioFormat(commonFormat:.pcmFormatInt16,sampleRate:16000,channels:1,interleaved:true)!
 
     override func broadcastStarted(withSetupInfo setupInfo:[String:NSObject]?) {
@@ -197,10 +197,9 @@ final class SampleHandler: RPBroadcastSampleHandler {
         let now=ProcessInfo.processInfo.systemUptime
         if pendingBytes>100000 {congestedUntil=now+8}
         let reduced=now<congestedUntil
-        let fps=high ? (reduced ? 12:15):10
-        guard now-videoAttempt>=1.0/Double(fps),videoPending<2,
+        let fps=high ? (reduced ? 20:30):10
+        guard videoPending<2,videoCadence.accepts(now,fps:fps),
               let pixel=CMSampleBufferGetImageBuffer(sample) else{return}
-        videoAttempt=now
         if pendingBytes>180000 {forceKey=true;return}
         var image=CIImage(cvPixelBuffer:pixel)
         if let number=CMGetAttachment(sample,key:RPVideoSampleOrientationKey as CFString,attachmentModeOut:nil) as? NSNumber,
@@ -215,7 +214,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
         let short=high ? (reduced ? 270.0:360.0):270.0
         let scale=min(long/max(bounds.width,bounds.height),short/min(bounds.width,bounds.height),1)
         let width=max(2,Int(bounds.width*scale)/2*2),height=max(2,Int(bounds.height*scale)/2*2)
-        let profile=high ? (reduced ? "270p12":"360p15"):"270p12"
+        let profile=high ? (reduced ? "270p20":"360p30"):"270p12"
         image=image.transformed(by:CGAffineTransform(translationX:-bounds.minX,y:-bounds.minY))
             .transformed(by:CGAffineTransform(scaleX:Double(width)/bounds.width,y:Double(height)/bounds.height))
         if videoEncoder?.width != width || videoEncoder?.height != height || encodingProfile != profile {

@@ -46,3 +46,7 @@ This reduces network load and stale queues; it cannot promise uninterrupted vide
 The current iPhone build targets 360p15 at 380 kbps video, reducing to 270p12 at 220 kbps during congestion. Game audio uses 16 kHz mono PCM (256 kbps) over the phone uplink; the receiver expands it to the existing 48 kHz mixer format. This trades picture detail and audio fidelity for lower upload demand. Install the matching receiver before this app update.
 
 The decoder now closes failed instances, requests bounded keyframes and rejects callbacks from replaced decoders. Unit recovery tests pass. An 8-second synthetic 1 Mbps paced-link test delivered 120 H.264 frames and 400 audio packets at approximately 706 kbps including modeled packet overhead, maximum simulated link queue 100 ms, and no playout resets. This is not yet a real iPhone cellular 1 Mbps test.
+
+## Capture cadence correction
+
+A 30-second real input measurement on the previous low-data build received 399 frames (13–14 fps), with a maximum 92 ms gap and no gaps above 250 ms. This interval did not reproduce a long freeze, but demonstrated low frame cadence. The updated build targets 30 fps at the same 380 kbps video budget (20 fps at the reduced profile), and uses fixed deadlines instead of rounding each interval upward. This may reduce detail at the same bitrate. Synthetic 1 Mbps test: 240 frames and 400 audio packets in 8 seconds, modeled 725 kbps including overhead, maximum queue 72 ms, zero playout resets. Real updated-build verification remains pending.

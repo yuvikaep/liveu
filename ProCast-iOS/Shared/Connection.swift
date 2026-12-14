@@ -116,3 +116,16 @@ extension Connection {
         return result
     }
 }
+
+// Keep a fixed frame cadence instead of rounding every capture interval upward.
+struct CaptureCadence {
+    private var next = 0.0
+    private var rate = 0
+    mutating func accepts(_ now: Double, fps: Int) -> Bool {
+        let step = 1.0 / Double(fps)
+        if rate != fps { rate = fps; next = now }
+        guard now + 0.001 >= next else { return false }
+        next = now - next > step ? now + step : next + step
+        return true
+    }
+}
