@@ -74,28 +74,18 @@ function phoneIssue(h) {
 function inputDesk() {
   openPopup(
     "Sources",
-    `<div class="inputPanel"><div id="approvalList"></div>
-    <div class="row"><strong>Local input</strong><div class="fill"></div><small>Chrome · no microphone</small></div>
-    <input id="sourceName" placeholder="Source name, e.g. Match replay" maxlength="20">
-    <div class="row"><button class="primary" onclick="publishSource()">Share a tab</button>
-    <button onclick="publishSource(null,'camera')">Camera</button>
-    <button onclick="publishSource(null,'both')">Camera + Screen</button>
-    <button onclick="$('clipInput').click()">Loop a video</button>
-    <input hidden id="clipInput" type="file" accept="video/*" onchange="if(this.files[0])publishSource(this.files[0]);this.value=''"></div>
-    <div class="row"><small>Camera inset</small><select id="insetPosition" aria-label="Camera inset position"><option value="br">Bottom right</option><option value="bl">Bottom left</option><option value="tr">Top right</option><option value="tl">Top left</option></select></div>
-    <small>Screen uses one game tab. Enable tab audio if needed. Camera + Screen uses one slot.</small>
-    ${
-      joinCode
-        ? `<div id="webPanel"></div><div class="row"><strong>Phone inputs · iOS / Android</strong><div class="fill"></div> Room <b class="room">${esc(joinCode)}</b></div><div id="remotePanel"></div><div id="wifiPanel"></div>
-    <small>Approve known guests only. Check the selected video in Preview and return here to confirm. USB works separately via Connect-Observer.command.</small>`
-        : ""
-    }
-    <div id="sourceList"></div></div>`,
+    `<div class="inputPanel">
+      <div class="row"><strong>ProCast App</strong><div class="fill"></div><small>Phone screen feed</small></div>
+      ${joinCode
+        ? `<div class="row"><span>Studio code</span><b class="room" style="font-size:28px;letter-spacing:4px">${esc(joinCode)}</b></div>
+           <small>Open ProCast on your phone, enter this code and tap Start Broadcast.</small>`
+        : `<small>Connect to your studio to get the app joining code.</small>`}
+      <div id="approvalList"></div>
+      <div id="sourceList"></div>
+    </div>`,
     true,
   );
-  wifiPanel();
   sourceList();
-  if (joinCode) act("networks");
 }
 function remoteInvite() {
   if (!remoteInput?.host || !remoteInput.token) return "";
@@ -254,7 +244,7 @@ function sourceList() {
     .map(
       (
         n,
-      ) => `<div class="row"><small>${pad(n)}</small><b>${esc(names[n])}</b>${kinds[n] ? `<small>${kinds[n].web ? "Web" : "APK"} · ${modeLabel(kinds[n].mode)}${kinds[n].game && kinds[n].mode !== "camera" ? " · " + esc(kinds[n].game) : ""}</small>` : ""}<div class="fill"></div>
+      ) => `<div class="row"><small>${pad(n)}</small><b>${esc(names[n])}</b>${kinds[n] ? `<small>${kinds[n].web ? "Web" : kinds[n].game === "iOS screen" ? "ProCast iPhone" : "ProCast Android"} · ${modeLabel(kinds[n].mode)}${kinds[n].game && kinds[n].mode !== "camera" ? " · " + esc(kinds[n].game) : ""}</small>` : ""}<div class="fill"></div>
  <small>${blockedPhones.has(+n) ? "Preview only" : +n === s.program ? "Program" : +n === s.preview ? "Preview" : "Standby"}</small>
  <button onclick="act('preview',${n});modal.close()">Preview</button>
  ${blockedPhones.has(+n) && +n === s.preview ? `<button class="primary" onclick="confirmPhone(${n})">Confirm ${isBGMI(n) ? "BGMI" : "video"}</button>` : ""}
