@@ -71,8 +71,8 @@ function generate(pattern) {
     return Buffer.concat([Buffer.from([key ? 1 : 2]), frame]);
   });
 }
-if (!live && !iphone) console.log("Preparing two moving H.264 test sources…");
-const sources = live || iphone
+if (!live && !iphone && !codeTest) console.log("Preparing two moving H.264 test sources…");
+const sources = live || iphone || codeTest
   ? []
   : ["testsrc2=size=640x360:rate=25", "testsrc=size=640x360:rate=25,hflip"].map(
       generate,
@@ -111,7 +111,7 @@ Object.assign(process.env, {
   OBSERVER_REVIEW: "1",
   PROCAST_IPHONE:iphone?"1":"",
   PROCAST_CODE_TEST:codeTest?"1":"",
-  DEMO_TOKEN: live || iphone ? "" : randomBytes(24).toString("hex"),
+  DEMO_TOKEN: live || iphone || codeTest ? "" : randomBytes(24).toString("hex"),
   HOST: "127.0.0.1",
   PORT: port,
   PROCAST_LANE: lane,
