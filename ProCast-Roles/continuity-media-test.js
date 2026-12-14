@@ -139,8 +139,9 @@ console.log(
 );
 assert(gap(vt) <= 50 && gap(at) <= 50, "Local scheduling gap exceeded 50 ms");
 const last = vt.at(-1);
-assert.equal(guard.update(state, blocked, last + 399), false);
-assert.equal(guard.update(state, blocked, last + 400), true);
+assert.equal(guard.update(state, blocked, last + 850), false, "Brief jitter must not flash the recovery slate");
+assert.equal(guard.update(state, blocked, last + 1199), false);
+assert.equal(guard.update(state, blocked, last + 1200), true);
 guard.frame(1, last + 2100);
 assert.equal(guard.update(state, blocked, last + 2100), true);
 guard.frame(1, last + 2117);
@@ -177,5 +178,5 @@ const draw = (t) => {
 };
 assert.notDeepEqual(draw(0), draw(100));
 console.log(
-  "Loss at 400 ms switches to animated cover, two fresh frames recover, emergency cover, review and MP4 retain priority. Render commands tested without Chrome.",
+  "Loss at 1200 ms switches to animated cover, two fresh frames recover, emergency cover, review and MP4 retain priority. Render commands tested without Chrome.",
 );

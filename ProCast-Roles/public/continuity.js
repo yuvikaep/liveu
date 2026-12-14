@@ -16,9 +16,10 @@ class ProgramContinuity {
   release(n) {
     this.inputs.delete(Number(n));
   }
+  // Hold the last decoded image through brief jitter; explicit cover/review still wins.
   fresh(n, time) {
     const item = this.inputs.get(Number(n));
-    return !!item && time - item.time < 400;
+    return !!item && time - item.time < 1200;
   }
   update(state, blocked, time) {
     const n = state.program;
